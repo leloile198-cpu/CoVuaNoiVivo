@@ -1,3 +1,4 @@
+
 name: Build APK
 
 on:
@@ -32,8 +33,13 @@ jobs:
       - name: Extract project
         run: |
           unzip -q CoVuaNoiVivo_co_the_build_APK.zip -d extracted
-          PROJECT_DIR=$(dirname "$(find extracted -name settings.gradle -o -name settings.gradle.kts | head -1)")
-          echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
+          PROJECT_FILE=$(find extracted \( -name settings.gradle -o -name settings.gradle.kts \) | head -1)
+          if [ -z "$PROJECT_FILE" ]; then
+            echo "Khong tim thay settings.gradle"
+            exit 1
+          fi
+          PROJECT_DIR=$(dirname "$PROJECT_FILE")
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
