@@ -1,4 +1,3 @@
-
 name: Build APK
 
 on:
@@ -29,7 +28,6 @@ jobs:
       - name: Install SDK
         run: |
           sdkmanager "platforms;android-35" "build-tools;35.0.0"
-
       - name: Extract project
         run: |
           unzip -q CoVuaNoiVivo_co_the_build_APK.zip -d extracted
@@ -40,7 +38,6 @@ jobs:
           fi
           PROJECT_DIR=$(dirname "$PROJECT_FILE")
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
-
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
