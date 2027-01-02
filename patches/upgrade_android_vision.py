@@ -154,7 +154,7 @@ public class ScreenCaptureService extends Service {
         Intent data;
         if (Build.VERSION.SDK_INT >= 33) data = intent.getParcelableExtra(EXTRA_RESULT_DATA, Intent.class);
         else data = intent.getParcelableExtra(EXTRA_RESULT_DATA);
-        if (data == null || resultCode != RESULT_OK) { stopSelf(); return START_NOT_STICKY; }
+        if (data == null || resultCode != android.app.Activity.RESULT_OK) { stopSelf(); return START_NOT_STICKY; }
 
         Notification.Builder nb = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
                 ? new Notification.Builder(this, CHANNEL) : new Notification.Builder(this);
