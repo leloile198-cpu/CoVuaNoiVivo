@@ -1,0 +1,23 @@
+name: Export Android source
+on:
+  push:
+    paths:
+      - "CoVuaNoiVivo_co_the_build_APK.zip"
+      - ".github/workflows/export-source.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract source
+        run: |
+          mkdir -p extracted
+          unzip -q CoVuaNoiVivo_co_the_build_APK.zip -d extracted
+          zip -qr Android-source.zip extracted
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Android-source
+          path: Android-source.zip
