@@ -39,6 +39,8 @@ if "function runScreenBotScan()" not in s:
 (function(){
  const byId=id=>document.getElementById(id);
  let liveTimer=null,liveBusy=false,lastFrame='';
+ // Tạo nút điều khiển ẩn nếu giao diện đã có vision-card riêng.
+ if(!byId('screenBotLive')){const b=document.createElement('button');b.id='screenBotLive';b.type='button';b.style.display='none';document.body.appendChild(b);}
  const status=byId('screenBotStatus');
  const setStatus=t=>{if(status)status.textContent=t;};
  const bridge=()=>window.AndroidBot||window.ChessBridge||null;
@@ -79,7 +81,7 @@ if "function runScreenBotScan()" not in s:
   if(data){inspect(data);return;}
   setStatus('● Chưa có cầu nối chụp màn hình Android. Hãy chọn ảnh bàn cờ.');
  });
- byId('screenBotLive')?.addEventListener('click',()=>{if(liveTimer)return;const panel=byId('screenBotLivePanel');panel.style.display='block';const tick=()=>{if(liveBusy)return;liveBusy=true;const data=capture();if(data){if(data!==lastFrame){lastFrame=data;inspect(data);}byId('screenBotLiveState').textContent='Đang cập nhật ảnh';}else{byId('screenBotLiveState').textContent='Chưa có quyền chụp màn hình';byId('screenBotLiveMove').textContent='Cấp quyền chia sẻ màn hình Android để bắt đầu.';}liveBusy=false;};tick();liveTimer=setInterval(tick,1300);byId('screenBotLive').textContent='● Đang theo dõi';});
+ byId('screenBotLive')?.addEventListener('click',()=>{if(liveTimer)return;const panel=byId('screenBotLivePanel');if(panel)panel.style.display='block';if(byId('aiLiveState'))byId('aiLiveState').textContent='Đang bật · chờ ảnh';if(byId('aiLiveHint'))byId('aiLiveHint').textContent='Đang kết nối với dịch vụ chụp màn hình Android…';const tick=()=>{if(liveBusy)return;liveBusy=true;const data=capture();if(data){if(data!==lastFrame){lastFrame=data;inspect(data);}if(byId('screenBotLiveState'))byId('screenBotLiveState').textContent='Đang cập nhật ảnh';if(byId('aiLiveState'))byId('aiLiveState').textContent='Đang xem';}else{if(byId('screenBotLiveState'))byId('screenBotLiveState').textContent='Chưa có quyền chụp màn hình';if(byId('screenBotLiveMove'))byId('screenBotLiveMove').textContent='Cấp quyền chia sẻ màn hình Android để bắt đầu.';if(byId('aiLiveState'))byId('aiLiveState').textContent='Chưa kết nối';if(byId('aiLiveHint'))byId('aiLiveHint').textContent='Mở lại app và chấp nhận quyền chia sẻ màn hình Android.';}liveBusy=false;};tick();liveTimer=setInterval(tick,1300);byId('screenBotLive').textContent='● Đang theo dõi';});
  byId('screenBotStop')?.addEventListener('click',()=>{if(liveTimer)clearInterval(liveTimer);liveTimer=null;byId('screenBotLivePanel').style.display='none';byId('screenBotLive').textContent='▶ Theo dõi liên tục';if(byId('aiLiveState'))byId('aiLiveState').textContent='Đã dừng';if(byId('aiLiveHint'))byId('aiLiveHint').textContent='Bấm “Ống kính / Quét màn hình” để theo dõi liên tục.';setStatus('● Đã dừng theo dõi màn hình');});
  byId('screenBotImage')?.addEventListener('click',()=>byId('screenBotFile')?.click());
  byId('screenBotFile')?.addEventListener('change',e=>{
