@@ -202,10 +202,10 @@ public class ScreenCaptureService extends Service {
     private void onImageAvailable(ImageReader reader) {
         Image image = null;
         try {
-            long now = System.currentTimeMillis();
-            if (now - lastFrameAt < 850) return;
             image = reader.acquireLatestImage();
             if (image == null) return;
+            long now = System.currentTimeMillis();
+            if (now - lastFrameAt < 850) { image.close(); return; }
             lastFrameAt = now;
             Image.Plane plane = image.getPlanes()[0];
             ByteBuffer buffer = plane.getBuffer();
@@ -243,4 +243,7 @@ public class ScreenCaptureService extends Service {
 }
 '''
 service.write_text(java, encoding="utf-8")
+h = html.read_text(encoding="utf-8")
+h = h.replace("data:image/png;base64,", "data:image/jpeg;base64,")
+html.write_text(h, encoding="utf-8")
 print("Đã thêm MediaProjection capture service, quyền Android và JavaScript bridge.")
