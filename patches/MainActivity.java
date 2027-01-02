@@ -47,7 +47,7 @@ public class MainActivity extends Activity {
         start.setBackground(shape(Color.rgb(16,130,126), Color.rgb(93,225,226), 15));
         LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(-1, dp(56)); bp.topMargin = dp(28); page.addView(start, bp);
         start.setOnClickListener(v -> startOverlayOrRequestPermission());
-        TextView features = text("TÍNH NĂNG HIỆN CÓ\n✓ Bàn cờ và mũi tên gợi ý nước đi\n✓ Chọn quân Trắng / Đen\n✓ Thu nhỏ thành nút ♟ và kéo đến vị trí tùy ý\n✓ Chỉnh độ mờ cửa sổ nổi\n\nĐANG PHÁT TRIỂN\n◉ Bot đọc bàn cờ từ màn hình điện thoại", 14, Color.rgb(218,231,244), false);
+        TextView features = text("TÍNH NĂNG HIỆN CÓ\n✓ Bàn cờ và mũi tên gợi ý nước đi\n✓ Chọn quân Trắng / Đen\n✓ Thu nhỏ thành nút ♟ và kéo đến vị trí tùy ý\n✓ Chỉnh độ mờ cửa sổ nổi\n\nCÔNG CỤ MỚI\n✓ 3 phương án nước đi và mũi tên màu\n✓ Tự lưu và khôi phục ván cờ\n✓ Nhập FEN / PGN và sao chép PGN", 14, Color.rgb(218,231,244), false);
         features.setLineSpacing(dp(6), 1f); features.setPadding(dp(16),dp(16),dp(16),dp(16));
         features.setBackground(shape(Color.rgb(18,43,65), Color.rgb(52,122,157), 16));
         LinearLayout.LayoutParams fp = new LinearLayout.LayoutParams(-1, -2); fp.topMargin = dp(20); page.addView(features, fp);
