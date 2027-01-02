@@ -6,6 +6,7 @@ manifest = root / "app/src/main/AndroidManifest.xml"
 main = root / "app/src/main/java/com/example/covuaoverlay/MainActivity.java"
 floating = root / "app/src/main/java/com/example/covuaoverlay/FloatingChessService.java"
 service = root / "app/src/main/java/com/example/covuaoverlay/ScreenCaptureService.java"
+html = root / "app/src/main/assets/chess.html"
 
 m = manifest.read_text(encoding="utf-8")
 for perm in ("android.permission.FOREGROUND_SERVICE", "android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"):
