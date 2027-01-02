@@ -45,6 +45,10 @@ jobs:
           PROJECT_DIR=$(dirname "$PROJECT_FILE")
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
 
+      - name: Apply floating window improvements
+        run: |
+          cp patches/FloatingChessService.java "$PROJECT_DIR/app/src/main/java/com/example/covuaoverlay/FloatingChessService.java"
+
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
