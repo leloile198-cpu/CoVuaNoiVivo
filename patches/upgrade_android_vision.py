@@ -187,11 +187,11 @@ public class ScreenCaptureService extends Service {
             int width = metrics.widthPixels, height = metrics.heightPixels, density = metrics.densityDpi;
             imageReader = ImageReader.newInstance(width, height, PixelFormat.RGBA_8888, 3);
             imageReader.setOnImageAvailableListener(this::onImageAvailable, handler);
-            virtualDisplay = projection.createVirtualDisplay("ChessBotScreen", width, height, density,
-                    DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, imageReader.getSurface(), null, handler);
             projection.registerCallback(new MediaProjection.Callback() {
                 @Override public void onStop() { stopSelf(); }
             }, handler);
+            virtualDisplay = projection.createVirtualDisplay("ChessBotScreen", width, height, density,
+                    DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, imageReader.getSurface(), null, handler);
         } catch (Exception e) {
             stopSelf();
             return START_NOT_STICKY;
