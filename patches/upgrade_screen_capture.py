@@ -100,8 +100,8 @@ import android.content.pm.ServiceInfo;
     }''', '''    @Override public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent != null && "STOP".equals(intent.getAction())) { stopSelf(); return START_NOT_STICKY; }
         if (intent != null && intent.hasExtra("capture_result_code")) {
-            int resultCode = intent.getIntExtra("capture_result_code", RESULT_CANCELED);
-            Intent data = intent.getParcelableExtra("capture_data");
+            int resultCode = intent.getIntExtra("capture_result_code", 0);
+            Intent data = (Intent) intent.getParcelableExtra("capture_data");
             if (data != null && resultCode == RESULT_OK) startScreenCapture(resultCode, data);
         }
         return START_STICKY;
