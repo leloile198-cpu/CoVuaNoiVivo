@@ -61,7 +61,7 @@ if "function runScreenBotScan()" not in s:
    const ctx=c.getContext('2d');
    ctx.drawImage(img,img.width*x/100,img.height*y/100,img.width*w/100,img.height*h/100,0,0,512,512);
    const preview=byId('screenBotPreview');preview.src=c.toDataURL('image/jpeg',.85);preview.style.display='block';
-   if(byId('screenBotLivePanel')?.style.display!=='none'){byId('screenBotLiveImage').src=preview.src;byId('screenBotLiveState').textContent='Đang xem trực tiếp';byId('screenBotLiveMove').textContent='Đã nhận ảnh. Chưa thể đưa nước đi chính xác nếu chưa nhận diện được quân cờ.';}
+   if(byId('screenBotLivePanel')?.style.display!=='none'){byId('screenBotLiveImage').src=preview.src;byId('screenBotLiveState').textContent='Đang xem trực tiếp';byId('screenBotLiveMove').textContent='Đã nhận ảnh. Chưa thể đưa nước đi chính xác nếu chưa nhận diện được quân cờ.';if(byId('aiLivePreview')){byId('aiLivePreview').src=preview.src;byId('aiLivePreview').style.display='block';}if(byId('aiLiveState'))byId('aiLiveState').textContent='Đang xem';if(byId('aiLiveHint'))byId('aiLiveHint').textContent='Ảnh được cập nhật liên tục · chưa nhận diện đủ quân để chỉ nước đi.';}
    let occupied=0;
    for(let r=0;r<8;r++)for(let col=0;col<8;col++){
     const d=ctx.getImageData(col*64+8,r*64+8,48,48).data;let extremes=0,n=0;
@@ -80,7 +80,7 @@ if "function runScreenBotScan()" not in s:
   setStatus('● Chưa có cầu nối chụp màn hình Android. Hãy chọn ảnh bàn cờ.');
  });
  byId('screenBotLive')?.addEventListener('click',()=>{if(liveTimer)return;const panel=byId('screenBotLivePanel');panel.style.display='block';const tick=()=>{if(liveBusy)return;liveBusy=true;const data=capture();if(data){if(data!==lastFrame){lastFrame=data;inspect(data);}byId('screenBotLiveState').textContent='Đang cập nhật ảnh';}else{byId('screenBotLiveState').textContent='Chưa có quyền chụp màn hình';byId('screenBotLiveMove').textContent='Cấp quyền chia sẻ màn hình Android để bắt đầu.';}liveBusy=false;};tick();liveTimer=setInterval(tick,1300);byId('screenBotLive').textContent='● Đang theo dõi';});
- byId('screenBotStop')?.addEventListener('click',()=>{if(liveTimer)clearInterval(liveTimer);liveTimer=null;byId('screenBotLivePanel').style.display='none';byId('screenBotLive').textContent='▶ Theo dõi liên tục';setStatus('● Đã dừng theo dõi màn hình');});
+ byId('screenBotStop')?.addEventListener('click',()=>{if(liveTimer)clearInterval(liveTimer);liveTimer=null;byId('screenBotLivePanel').style.display='none';byId('screenBotLive').textContent='▶ Theo dõi liên tục';if(byId('aiLiveState'))byId('aiLiveState').textContent='Đã dừng';if(byId('aiLiveHint'))byId('aiLiveHint').textContent='Bấm “Ống kính / Quét màn hình” để theo dõi liên tục.';setStatus('● Đã dừng theo dõi màn hình');});
  byId('screenBotImage')?.addEventListener('click',()=>byId('screenBotFile')?.click());
  byId('screenBotFile')?.addEventListener('change',e=>{
   const f=e.target.files&&e.target.files[0];if(!f)return;
