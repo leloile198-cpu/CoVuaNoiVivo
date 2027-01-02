@@ -160,6 +160,8 @@ public class FloatingChessService extends Service {
 
         webView = new WebView(this);
         webView.setBackgroundColor(Color.TRANSPARENT);
+        webView.setVerticalScrollBarEnabled(true);
+        webView.setHorizontalScrollBarEnabled(false);
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
@@ -173,7 +175,7 @@ public class FloatingChessService extends Service {
                         "var side=document.querySelector('.side-panel');if(side)side.style.display='none';" +
                         "document.documentElement.style.background='transparent';" +
                         "document.body.style.padding='0';document.body.style.background='transparent';" +
-                        "document.body.style.minHeight='0';" +
+                        "document.body.style.minHeight='0';document.body.style.height='auto';document.body.style.overflowY='auto';document.body.style.overflowX='hidden';" +
                         "var m=document.querySelector('main');if(m){m.style.position='static';m.style.width='100%';m.style.maxWidth='none';m.style.margin='0';m.style.border='0';m.style.borderRadius='0';m.style.boxShadow='none';m.style.overflow='visible';}" +
                         "var p=document.querySelector('.panel');if(p){p.style.padding='5px';p.style.background='transparent';p.style.border='0';p.style.boxShadow='none';}" +
                         "var f=document.querySelector('.board-frame');if(f){f.style.padding='4px';f.style.maxWidth='none';}" +
