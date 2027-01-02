@@ -171,5 +171,11 @@ if 'AI control deck handlers' not in s:
 s=s.replace('body.mini-mode{min-height:0;padding:0;background:transparent;overflow:hidden}','body.mini-mode{min-height:0;height:auto;padding:0;background:transparent;overflow-y:auto;overflow-x:hidden;touch-action:pan-y}')
 s=s.replace('body.mini-mode main{position:fixed;z-index:9999;right:10px;bottom:12px;width:min(285px,calc(100vw - 20px));max-width:none;margin:0;border:1px solid #688196;border-radius:15px;background:#172431;box-shadow:0 12px 38px #0009;overflow:hidden}','body.mini-mode main{position:static;z-index:9999;width:100%;max-width:none;margin:0;border:0;border-radius:0;background:#172431;box-shadow:none;overflow:visible}')
 
+# Small live-monitor window in the floating panel.
+if 'id="aiLivePreview"' not in s:
+    s=s.replace('<div class="ai-note" id="aiNote">', '<div id="aiLiveWindow" class="ai-live-window"><div class="ai-live-head"><b>👁 Màn hình bot đang xem</b><span id="aiLiveState">Đang tắt</span></div><img id="aiLivePreview" alt="Ảnh màn hình đang theo dõi"><div id="aiLiveHint">Bấm “Ống kính / Quét màn hình” để theo dõi liên tục.</div></div><div class="ai-note" id="aiNote">',1)
+    s=s.replace('.ai-deck{margin:9px 0 3px;', '.ai-live-window{margin:7px 0;padding:7px;border:1px solid #267e70;border-radius:9px;background:#0c1a25}.ai-live-head{display:flex;justify-content:space-between;gap:6px;font-size:10px}.ai-live-head span{color:#6fe0b5}.ai-live-window img{display:none;width:100%;max-height:92px;object-fit:contain;margin-top:5px;border-radius:5px}.ai-live-window div:last-child{font-size:10px;color:#b3c4d1;margin-top:4px}.ai-deck{margin:9px 0 3px;',1)
+    s=s.replace("$('aiLens').onclick=()=>$('scanScreenBtn')?.click();", "$('aiLens').onclick=()=>{const b=$('screenBotLive');if(b)b.click();else note('Chưa có nút theo dõi màn hình trong bản này.');};",1)
+
 p.write_text(s)
 print("Patched",p)
