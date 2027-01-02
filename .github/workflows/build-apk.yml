@@ -39,7 +39,6 @@ jobs:
           cp patches/MainActivity.java "$PROJECT_DIR/app/src/main/java/com/example/covuaoverlay/MainActivity.java"
           python patches/upgrade_chess.py "$PROJECT_DIR/app/src/main/assets/chess.html"
           python patches/upgrade_vision.py "$PROJECT_DIR/app/src/main/assets/chess.html"
-          python patches/upgrade_screen_capture.py "$PROJECT_DIR"
           python patches/upgrade_android_vision.py "$PROJECT_DIR"
           sed -i "s/versionCode 1/versionCode 6/; s/versionName '1.0'/versionName '1.5'/" "$PROJECT_DIR/app/build.gradle"
       - name: Setup Gradle
