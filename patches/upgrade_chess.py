@@ -123,5 +123,53 @@ document.getElementById('applyImport').addEventListener('click',()=>{
 });
 restoreGame();render();requestHint();
 // Mini-window mode:''','startup + IO handlers');
+
+# Compact Vietnamese AI control deck; keep it in the scrollable board column.
+if 'id="aiControlDeck"' not in s:
+    deck = r"""
+<section class="ai-deck" id="aiControlDeck">
+ <div class="ai-tabs"><button type="button" class="ai-tab active" id="aiLive">🎮 Trực tiếp</button><button type="button" class="ai-tab" id="aiAutoTab">⚡ Tự động chơi</button><button type="button" class="ai-tab" id="aiOpts">⚙ Cài đặt</button></div>
+ <div class="ai-status"><div><span id="aiReady">● Sẵn sàng</span><b id="aiEval">Đánh giá: —</b></div><strong>Nước đi: <span id="aiMove">—</span></strong></div>
+ <div class="ai-actions"><button type="button" class="btn primary" id="aiAnalyze">⚡ Phân tích ngay</button><button type="button" class="btn" id="aiAuto">🔁 Tự động: TẮT</button></div>
+ <div class="ai-actions"><button type="button" class="btn" id="aiTurn">♟ Lượt: Chỉ lượt của tôi</button><button type="button" class="btn" id="aiFlip">🔃 Lật bàn</button></div>
+ <div class="ai-actions ai-small"><button type="button" class="btn" id="aiDraw">⚪ Hòa: TẮT</button><button type="button" class="btn" id="aiDepth">🎯 Độ sâu: 15</button><button type="button" class="btn" id="aiBar">📊 Thanh đánh giá: TẮT</button><button type="button" class="btn danger" id="aiClear">🗑 Xóa</button></div>
+ <div class="ai-actions"><button type="button" class="btn" id="aiLens">📷 Ống kính / Quét màn hình</button></div>
+ <div class="ai-actions"><button type="button" class="btn" id="aiFen">📋 FEN</button><button type="button" class="btn" id="aiPgn">♟ PGN</button></div>
+ <div class="ai-note" id="aiNote">Chọn “Phân tích ngay” để tìm nước đi tốt nhất.</div>
+</section>
+"""
+    s=s.replace('</main>',deck+'\n</main>',1)
+if '.ai-deck{' not in s:
+    css = r"""
+.ai-deck{margin:9px 0 3px;padding:9px;border:1px solid #35556b;border-radius:13px;background:#101d29;color:#eef6fb}
+.ai-tabs,.ai-actions{display:flex;gap:6px;margin-bottom:6px}.ai-tab,.ai-actions .btn{flex:1;min-width:0}
+.ai-tab{border:0;border-radius:9px;padding:9px 4px;background:#223346;color:#cbd9e5;font-weight:800;font-size:11px}.ai-tab.active{background:#079b7c;color:#fff}
+.ai-status{padding:9px;border-radius:9px;background:#1c2b40;margin-bottom:7px}.ai-status>div{display:flex;justify-content:space-between;gap:5px;color:#66d9b2;font-size:11px}.ai-status b{color:#f0d58a}.ai-status>strong{display:block;margin-top:5px;font-size:16px}
+.ai-small .btn{font-size:10px;padding:5px 3px}.ai-actions .btn{font-size:11px;padding:7px 4px}.ai-actions .danger{background:#c92e28}.ai-note{font-size:10px;color:#aabccb;padding:3px}
+"""
+    s=s.replace('</style>',css+'\n</style>',1)
+if 'AI control deck handlers' not in s:
+    js = r"""
+// AI control deck handlers: Vietnamese controls.
+(function(){
+ const $=id=>document.getElementById(id);let auto=false,onlyMine=true,draw=false,bar=false,depth=15,timer=null;
+ const note=t=>{$('aiNote').textContent=t;};
+ function sync(){ $('aiReady').textContent=$('hintState')?.textContent||'● Sẵn sàng';$('aiMove').textContent=$('hintMove')?.textContent||'—';const ev=(window.candidates&&window.candidates[0]&&window.candidates[0].eval)||'—';$('aiEval').textContent='Đánh giá: '+ev; }
+ $('aiAnalyze').onclick=()=>{note('Đang phân tích thế cờ…');if(typeof requestHint==='function')requestHint();setTimeout(sync,900);};
+ $('aiAuto').onclick=()=>{auto=!auto;$('aiAuto').textContent='🔁 Tự động: '+(auto?'BẬT':'TẮT');note(auto?'Đã bật tự động đi theo nước gợi ý.':'Đã tắt tự động chơi.');if(timer)clearInterval(timer);timer=auto?setInterval(()=>{if(!window.suggested||!window.game)return;if(onlyMine&&game.turn()!==playerSide)return;const m=window.suggested;const moved=game.move({from:m.from,to:m.to,promotion:'q'});if(moved){window.lastMove={from:moved.from,to:moved.to};window.selected=null;window.legal=[];window.suggested=null;window.candidates=[];saveGame();render();requestHint();sync();}},1800):null;};
+ $('aiTurn').onclick=()=>{onlyMine=!onlyMine;$('aiTurn').textContent='♟ Lượt: '+(onlyMine?'Chỉ lượt của tôi':'Cả hai bên');note(onlyMine?'Tự động chỉ đi khi đến lượt của bạn.':'Tự động đi cả hai bên.');};
+ $('aiFlip').onclick=()=>$('flip').click();$('aiClear').onclick=()=>$('reset').click();$('aiFen').onclick=()=>{$('importGame').click();note('Mở hộp nhập để xem hoặc dán FEN.');};$('aiPgn').onclick=()=>$('copyPgn').click();$('aiLens').onclick=()=>$('scanScreenBtn')?.click();
+ $('aiDraw').onclick=()=>{draw=!draw;$('aiDraw').textContent='⚪ Hòa: '+(draw?'BẬT':'TẮT');note(draw?'Đã bật nhắc trạng thái hòa; không tự động chấp nhận hòa.':'Đã tắt nhắc hòa.');};
+ $('aiBar').onclick=()=>{bar=!bar;$('aiBar').textContent='📊 Thanh đánh giá: '+(bar?'BẬT':'TẮT');$('aiEval').style.display=bar?'':'none';note(bar?'Đã hiện điểm đánh giá.':'Đã ẩn điểm đánh giá.');};
+ $('aiDepth').onclick=()=>{depth=depth===15?18:depth===18?20:15;$('aiDepth').textContent='🎯 Độ sâu: '+depth;note('Độ sâu mong muốn: '+depth+'. Máy chủ phân tích có thể tự quyết định độ sâu thực tế.');};
+ $('aiLive').onclick=()=>{['aiLive','aiAutoTab','aiOpts'].forEach(id=>$(id).classList.toggle('active',id==='aiLive'));note('Chế độ theo dõi trực tiếp.');};
+ $('aiAutoTab').onclick=()=>$('aiAuto').click();$('aiOpts').onclick=()=>{['aiLive','aiAutoTab','aiOpts'].forEach(id=>$(id).classList.toggle('active',id==='aiOpts'));note('Cài đặt: lượt tự động, độ sâu và thanh đánh giá.');};
+ setInterval(sync,1200);
+})();
+"""
+    s=s.replace('</body>','<script>\n'+js+'\n</script>\n</body>',1)
+s=s.replace('body.mini-mode{min-height:0;padding:0;background:transparent;overflow:hidden}','body.mini-mode{min-height:0;height:auto;padding:0;background:transparent;overflow-y:auto;overflow-x:hidden;touch-action:pan-y}')
+s=s.replace('body.mini-mode main{position:fixed;z-index:9999;right:10px;bottom:12px;width:min(285px,calc(100vw - 20px));max-width:none;margin:0;border:1px solid #688196;border-radius:15px;background:#172431;box-shadow:0 12px 38px #0009;overflow:hidden}','body.mini-mode main{position:static;z-index:9999;width:100%;max-width:none;margin:0;border:0;border-radius:0;background:#172431;box-shadow:none;overflow:visible}')
+
 p.write_text(s)
 print("Patched",p)
