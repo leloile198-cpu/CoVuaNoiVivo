@@ -38,6 +38,7 @@ public class FloatingChessService extends Service {
     private float downRawX, downRawY;
     private int startX, startY;
     private float overlayAlpha = 1.0f;
+    private int overlaySize = 5;
 
     @Override public void onCreate() {
         super.onCreate();
@@ -115,6 +116,25 @@ public class FloatingChessService extends Service {
         header.addView(shrink);
         header.addView(close);
         panel.addView(header, new LinearLayout.LayoutParams(-1, dp(40)));
+
+        LinearLayout sizeRow = new LinearLayout(this);
+        sizeRow.setOrientation(LinearLayout.HORIZONTAL);
+        sizeRow.setGravity(Gravity.CENTER_VERTICAL);
+        TextView sizeLabel = label("Kích thước:", 10, Color.LTGRAY, false);
+        sizeLabel.setGravity(Gravity.CENTER_VERTICAL | Gravity.LEFT);
+        sizeRow.addView(sizeLabel, new LinearLayout.LayoutParams(dp(76), dp(34)));
+        Button size2 = smallButton("2×2");
+        Button size4 = smallButton("4×4");
+        Button size5 = smallButton("5×5");
+        LinearLayout.LayoutParams sizeButtonParams = new LinearLayout.LayoutParams(0, dp(34), 1);
+        sizeButtonParams.setMargins(dp(2), 0, dp(2), 0);
+        sizeRow.addView(size2, sizeButtonParams);
+        sizeRow.addView(size4, sizeButtonParams);
+        sizeRow.addView(size5, sizeButtonParams);
+        panel.addView(sizeRow, new LinearLayout.LayoutParams(-1, dp(36)));
+        size2.setOnClickListener(v -> setOverlaySize(2));
+        size4.setOnClickListener(v -> setOverlaySize(4));
+        size5.setOnClickListener(v -> setOverlaySize(5));
 
         LinearLayout opacityRow = new LinearLayout(this);
         opacityRow.setOrientation(LinearLayout.HORIZONTAL);
@@ -220,6 +240,17 @@ public class FloatingChessService extends Service {
         try { windowManager.updateViewLayout(root, windowParams); } catch (Exception ignored) { }
     }
 
+    private void setOverlaySize(int size) {
+        if (collapsed || root == null) return;
+        overlaySize = size;
+        int widthDp = size == 2 ? 180 : (size == 4 ? 260 : 320);
+        int heightDp = size == 2 ? 300 : (size == 4 ? 420 : 500);
+        int screenWidth = getResources().getDisplayMetrics().widthPixels;
+        windowParams.width = Math.min(dp(widthDp), screenWidth - dp(12));
+        windowParams.height = dp(heightDp);
+        try { windowManager.updateViewLayout(root, windowParams); } catch (Exception ignored) { }
+    }
+
     private void collapsePanel() {
         if (collapsed || root == null) return;
         collapsed = true;
@@ -235,10 +266,7 @@ public class FloatingChessService extends Service {
         collapsed = false;
         panel.setVisibility(View.VISIBLE);
         bubble.setVisibility(View.GONE);
-        int screenWidth = getResources().getDisplayMetrics().widthPixels;
-        windowParams.width = Math.min(dp(340), screenWidth - dp(20));
-        windowParams.height = dp(512);
-        try { windowManager.updateViewLayout(root, windowParams); } catch (Exception ignored) { }
+        setOverlaySize(overlaySize);
     }
 
     private void runJs(String js) {
