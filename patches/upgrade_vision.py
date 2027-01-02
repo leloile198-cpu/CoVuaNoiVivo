@@ -4,7 +4,7 @@ from pathlib import Path
 p = Path(sys.argv[1])
 s = p.read_text(encoding="utf-8")
 
-if 'id="screenBotCard"' not in s:
+if 'id="screenBotCard"' not in s and 'class="vision-card"' not in s:
     card = r"""
   <section class="side-card" id="screenBotCard">
     <div class="section-title"><span class="ico">👁</span> Bot nhìn màn hình</div>
